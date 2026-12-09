@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор Кошачьего Возраста</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #DDCFC1;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #DDCFC1;
+            border-radius: 28px;
+            padding: 30px 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #937962;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #A5907D;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #A5907D;
+            border-radius: 28px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #DDCFC1;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 16px;
+            background: rgba(221, 207, 193, 0.9);
+            color: #937962;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            background: rgba(221, 207, 193, 1);
+            box-shadow: 0 0 0 3px rgba(147, 121, 98, 0.2);
+        }
+
+        .input-group input::placeholder {
+            color: #A5907D;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: #937962;
+            color: #DDCFC1;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 121, 98, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(147, 121, 98, 0.7);
+        }
+
+        .result {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-card {
+            background: rgba(221, 207, 193, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            color: #937962;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .result-age {
+            font-size: 42px;
+            color: #937962;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .result-comment {
+            color: #A5907D;
+            font-size: 15px;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .passport {
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .passport.show {
+            display: block;
+        }
+
+        .passport-card {
+            background: linear-gradient(135deg, #937962 0%, #A5907D 100%);
+            border-radius: 24px;
+            padding: 25px;
+            color: #DDCFC1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .passport-card::before {
+            content: '🐱';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 120px;
+            opacity: 0.1;
+        }
+
+        .passport-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(221, 207, 193, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .passport-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .passport-badge {
+            background: rgba(221, 207, 193, 0.2);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .passport-info {
+            margin-bottom: 20px;
+        }
+
+        .passport-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .passport-label {
+            opacity: 0.8;
+        }
+
+        .passport-value {
+            font-weight: 600;
+        }
+
+        .passport-status {
+            background: rgba(221, 207, 193, 0.15);
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .passport-status-emoji {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐾 Кошачий Калькулятор</h1>
+            <p>Узнай возраст своего питомца в человеческих годах</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label for="catName">Имя питомца</label>
+                <input type="text" id="catName" placeholder="Например, Мурзик">
+            </div>
+
+            <div class="input-group">
+                <label for="catAge">Возраст кошки (в годах)</label>
+                <input type="number" id="catAge" placeholder="Введите возраст" min="0" step="0.1">
+            </div>
+
+            <button class="btn" onclick="calculateAge()">Рассчитать возраст</button>
+            <button class="btn btn-secondary" onclick="generatePassport()">Создать паспорт 🐱</button>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-card">
+                <div class="result-title" id="resultTitle">Возраст в человеческих годах:</div>
+                <div class="result-age" id="humanAge">0</div>
+                <div class="result-comment" id="comment"></div>
+            </div>
+        </div>
+
+        <div class="passport" id="passport">
+            <div class="passport-card">
+                <div class="passport-header">
+                    <div class="passport-title">🐱 Кошачий Паспорт</div>
+                    <div class="passport-badge">ОФИЦИАЛЬНО</div>
+                </div>
+                <div class="passport-info">
+                    <div class="passport-row">
+                        <span class="passport-label">Имя:</span>
+                        <span class="passport-value" id="passportName">-</span>
+                    </div>
+                    <div class="passport-row">
+                        <span class="passport-label">Возраст:</span>
+                        <span class="passport-value" id="passportAge">-</span>
+                    </div>
+                    <div class="passport-row">
+                        <span class="passport-label">Человеческий возраст:</span>
+                        <span class="passport-value" id="passportHumanAge">-</span>
+                    </div>
+                    <div class="passport-row">
+                        <span class="passport-label">Статус:</span>
+                        <span class="passport-value" id="passportStatus">-</span>
+                    </div>
+                </div>
+                <div class="passport-status">
+                    <div class="passport-status-emoji" id="statusEmoji">😺</div>
+                    <div id="statusText">Загрузка...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Загрузка данных из LocalStorage
+        function loadData() {
+            const savedData = localStorage.getItem('catCalculatorData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                document.getElementById('catName').value = data.name || '';
+                document.getElementById('catAge').value = data.age || '';
+                
+                if (data.humanAge) {
+                    document.getElementById('humanAge').textContent = data.humanAge;
+                    document.getElementById('comment').textContent = data.comment;
+                    document.getElementById('result').classList.add('show');
+                }
+                
+                if (data.passport) {
+                    document.getElementById('passportName').textContent = data.passport.name;
+                    document.getElementById('passportAge').textContent = data.passport.age;
+                    document.getElementById('passportHumanAge').textContent = data.passport.humanAge;
+                    document.getElementById('passportStatus').textContent = data.passport.status;
+                    document.getElementById('statusEmoji').textContent = data.passport.emoji;
+                    document.getElementById('statusText').textContent = data.passport.statusText;
+                    document.getElementById('passport').classList.add('show');
+                }
+            }
+        }
+
+        // Сохранение данных в LocalStorage
+        function saveData(data) {
+            localStorage.setItem('catCalculatorData', JSON.stringify(data));
+        }
+
+        // Расчёт человеческого возраста
+        function calculateHumanAge(catAge) {
+            if (catAge <= 1) {
+                return Math.round(catAge * 15);
+            } else if (catAge <= 2) {
+                return Math.round(15 + (catAge - 1) * 9);
+            } else {
+                return Math.round(24 + (catAge - 2) * 4);
+            }
+        }
+
+        // Получение комментария в зависимости от возраста
+        function getComment(humanAge, catAge) {
+            if (catAge < 0.5) {
+                return "🍼 Крошечный котёнок! Только начинает познавать мир. В человеческом эквиваленте - младенец!";
+            } else if (catAge < 1) {
+                return "🐱 Молодой котёнок, полный энергии и любопытства! Как подросток-тинейджер.";
+            } else if (humanAge < 25) {
+                return "✨ Молодой и энергичный! В самом расцвете сил. Время игр и приключений!";
+            } else if (humanAge < 40) {
+                return "🌟 Взрослый и уверенный в себе. Знает, чего хочет, и не боится это показать!";
+            } else if (humanAge < 60) {
+                return "👑 Мудрый и опытный. Настоящий хозяин дома со своими привычками и предпочтениями.";
+            } else if (humanAge < 80) {
+                return "🎖️ Почтенный возраст! Заслуженный отдых и бесконечная любовь хозяев.";
+            } else {
+                return "👑👑 Настоящий старейшина рода! Мудрость веков в одном пушистом существе.";
+            }
+        }
+
+        // Получение статуса для паспорта
+        function getStatus(humanAge) {
+            if (humanAge < 18) {
+                return {
+                    status: "Котёнок",
+                    emoji: "😸",
+                    text: "Маленький исследователь с огромными глазами и бесконечной энергией"
+                };
+            } else if (humanAge < 30) {
+                return {
+                    status: "Молодой кот",
+                    emoji: "😼",
+                    text: "Полон сил и энтузиазма! Готов покорять мир (или хотя бы квартиру)"
+                };
+            } else if (humanAge < 50) {
+                return {
+                    status: "Взрослый кот",
+                    emoji: "😎",
+                    text: "Уверенный в себе, знает все правила дома и как их нарушать"
+                };
+            } else if (humanAge < 70) {
+                return {
+                    status: "Мудрый кот",
+                    emoji: "🧐",
+                    text: "Опытный и спокойный. Видел всё и знает, что почём"
+                };
+            } else {
+                return {
+                    status: "Легендарный кот",
+                    emoji: "👑",
+                    text: "Живая легенда! Хранитель древних кошачьих тайн"
+                };
+            }
+        }
+
+        // Расчёт возраста
+        function calculateAge() {
+            const catAge = parseFloat(document.getElementById('catAge').value);
+            const catName = document.getElementById('catName').value.trim() || 'Ваш питомец';
+            
+            if (isNaN(catAge) || catAge < 0) {
+                alert('Пожалуйста, введите корректный возраст!');
+                return;
+            }
+
+            const humanAge = calculateHumanAge(catAge);
+            const comment = getComment(humanAge, catAge);
+
+            document.getElementById('resultTitle').textContent = `${catName} в человеческих годах:`;
+            document.getElementById('humanAge').textContent = humanAge;
+            document.getElementById('comment').textContent = comment;
+            document.getElementById('result').classList.add('show');
+
+            // Сохранение данных
+            const savedData = JSON.parse(localStorage.getItem('catCalculatorData') || '{}');
+            savedData.name = catName;
+            savedData.age = catAge;
+            savedData.humanAge = humanAge;
+            savedData.comment = comment;
+            saveData(savedData);
+        }
+
+        // Генерация паспорта
+        function generatePassport() {
+            const catAge = parseFloat(document.getElementById('catAge').value);
+            const catName = document.getElementById('catName').value.trim();
+            
+            if (!catName) {
+                alert('Пожалуйста, введите имя питомца!');
+                return;
+            }
+            
+            if (isNaN(catAge) || catAge < 0) {
+                alert('Пожалуйста, введите корректный возраст!');
+                return;
+            }
+
+            const humanAge = calculateHumanAge(catAge);
+            const statusInfo = getStatus(humanAge);
+
+            document.getElementById('passportName').textContent = catName;
+            document.getElementById('passportAge').textContent = `${catAge} ${catAge === 1 ? 'год' : (catAge < 5 ? 'года' : 'лет')}`;
+            document.getElementById('passportHumanAge').textContent = `${humanAge} лет`;
+            document.getElementById('passportStatus').textContent = statusInfo.status;
+            document.getElementById('statusEmoji').textContent = statusInfo.emoji;
+            document.getElementById('statusText').textContent = statusInfo.text;
+            
+            document.getElementById('passport').classList.add('show');
+
+            // Сохранение данных паспорта
+            const savedData = JSON.parse(localStorage.getItem('catCalculatorData') || '{}');
+            savedData.passport = {
+                name: catName,
+                age: `${catAge} ${catAge === 1 ? 'год' : (catAge < 5 ? 'года' : 'лет')}`,
+                humanAge: `${humanAge} лет`,
+                status: statusInfo.status,
+                emoji: statusInfo.emoji,
+                statusText: statusInfo.text
+            };
+            saveData(savedData);
+        }
+
+        // Загрузка данных при старте
+        loadData();
+
+        // Сохранение при вводе
+        document.getElementById('catName').addEventListener('input', function() {
+            const savedData = JSON.parse(localStorage.getItem('catCalculatorData') || '{}');
+            savedData.name = this.value;
+            saveData(savedData);
+        });
+
+        document.getElementById('catAge').addEventListener('input', function() {
+            const savedData = JSON.parse(localStorage.getItem('catCalculatorData') || '{}');
+            savedData.age = this.value;
+            saveData(savedData);
+        });
+    </script>
+</body>
+</html>
